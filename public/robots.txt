@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Block nothing — this site is fully public and indexable.
+Sitemap: https://klcraftech.com/sitemap.xml
