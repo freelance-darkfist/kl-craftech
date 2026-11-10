@@ -8,16 +8,17 @@ Built to rank for paper-bag buying intent and to convert visitors into quotation
 
 ## Stack
 
-| Layer      | Choice                                                      |
-| ---------- | ----------------------------------------------------------- |
-| Framework  | [TanStack Start](https://tanstack.com/start) v1 (SSR + RPC) |
-| Router     | TanStack Router, file-based routing                         |
-| UI         | React 19, Tailwind CSS v4, shadcn/ui (Radix primitives)     |
-| Icons      | lucide-react                                                |
-| Motion     | `motion` (respects `prefers-reduced-motion`)                |
-| Forms      | react-hook-form + zod v4 + `@hookform/resolvers`            |
-| Build tool | Vite 8, TypeScript, ESLint + Prettier                       |
-| Runtime    | Node 22.22.3, pnpm 11.5.0 — pinned with Volta               |
+| Layer      | Choice                                                       |
+| ---------- | ------------------------------------------------------------ |
+| Framework  | [TanStack Start](https://tanstack.com/start) v1 (SSR + RPC)  |
+| Router     | TanStack Router, file-based routing                          |
+| UI         | React 19, Tailwind CSS v4, shadcn/ui (Radix primitives)      |
+| Icons      | lucide-react                                                 |
+| Motion     | `motion` (respects `prefers-reduced-motion`)                 |
+| Forms      | react-hook-form + zod v4 + `@hookform/resolvers`             |
+| Build tool | Vite 8, TypeScript, ESLint + Prettier                        |
+| Runtime    | Node 22.22.3, pnpm 11.5.0 — pinned with Volta                |
+| Server     | Nitro (`nitro/vite`) — node-server for Docker, Vercel preset |
 
 ## Getting started
 
@@ -30,8 +31,9 @@ pnpm dev                                 # http://localhost:3000
 Other scripts:
 
 ```bash
-pnpm build     # production build (client + server) and route-tree generation
-pnpm preview   # serve the production build
+pnpm build     # Nitro build → .output (node-server) or .vercel/output on Vercel
+pnpm start     # run the built server: node .output/server/index.mjs
+pnpm preview   # Vite preview of the production build
 pnpm lint      # eslint
 pnpm format    # prettier --write + eslint --fix
 pnpm check     # prettier --check
@@ -77,16 +79,74 @@ When routes are added or renamed, update `public/sitemap.xml`. When the domain c
 ## Quotation form
 
 The form (`src/components/site/enquiry-form.tsx`) validates client-side with zod and posts to a
-TanStack Start server function (`src/lib/enquiry.ts`), which:
+TanStack Start server function (`src/lib/enquiry.ts`), which re-validates the payload and stamps it
+with a reference number (`KLC-XXXXXXXX`) in the server log.
 
-1. re-validates the payload on the server,
-2. logs the lead with a reference number (`KLC-XXXXXXXX`),
-3. forwards it to `ENQUIRY_WEBHOOK_URL` when that variable is set.
+**No configuration required** — there are no API keys, webhooks or environment variables to set. On
+success the form reports the reference and hands the fully written enquiry to the visitor's
+**WhatsApp** (one tap) or **email client**, so the lead lands straight in the inbox the team already
+watches:
+
+- WhatsApp → `company.whatsappHref` (`+91 90045 12052`)
+- Email → `company.email` (`leemanullah@klcraftech.com`)
+
+Both come from `src/data/site.ts`; change the number or address there and every form, footer and
+contact block updates.
+
+## Deployment
+
+Two environments, one codebase. `vite build` runs through **Nitro**, which picks the right output for
+the platform:
+
+| Target               | Preset        | Output                              | Start command                   |
+| -------------------- | ------------- | ----------------------------------- | ------------------------------- |
+| **Coolify** (dev/QA) | `node-server` | `.output/` (self-contained)         | `node .output/server/index.mjs` |
+| **Vercel** (prod)    | `vercel`      | `.vercel/output` (Build Output API) | managed by Vercel               |
+
+Nitro selects the `vercel` preset automatically because Vercel sets `VERCEL=1` during its build, so no
+config file or dashboard override is needed.
+
+### Coolify (dev environment) — Dockerfile
+
+The repo ships a multi-stage `Dockerfile`: Node 22 Alpine, pnpm install with a BuildKit cache mount,
+`pnpm build`, then a runtime image containing only `.output` (no node_modules, no package manager).
+
+1. **New Resource → Application → Dockerfile** and point it at the repository / branch.
+2. Base directory `/`, Dockerfile location `/Dockerfile`.
+3. **Port:** `3000` (image exposes 3000, server binds `HOST=0.0.0.0`).
+4. **Environment variables:** none. Nothing to configure.
+5. Health check path: `/` (the image also ships a `HEALTHCHECK` hitting `/`).
+
+Local check of the exact production image contents:
 
 ```bash
-cp .env.example .env
-# ENQUIRY_WEBHOOK_URL=https://hooks.slack.com/services/...   # Slack, Zapier, Make, CRM, Google Apps Script
+docker build -t kl-craftech .
+docker run --rm -p 3000:3000 kl-craftech
 ```
 
-Until an email provider or webhook is connected, enquiries are visible in the server logs. The success
-screen also offers a WhatsApp hand-off so a lead is never stranded.
+### Vercel (production)
+
+1. Import the repository at [vercel.com/new](https://vercel.com/new); Vercel detects pnpm from
+   `pnpm-lock.yaml` + `packageManager`.
+2. Framework preset: leave on the detected/Other default — Nitro writes `.vercel/output`, which
+   Vercel's Build Output API consumes directly.
+3. Build command `pnpm build`, install command `pnpm install` (defaults are fine).
+4. No environment variables to add.
+5. Add the domain, then update `company.url` in `src/data/site.ts` and `public/sitemap.xml` to match.
+
+### Staging is kept out of search automatically
+
+`src/start.ts` adds a global request middleware: any response served from a host other than
+`company.url` (and its `www.` variant) gets `x-robots-tag: noindex, nofollow`. So the Coolify
+dev/staging domain, Vercel preview deployments and localhost can never compete with the production
+site — and there is no flag to remember to set. It reads `x-forwarded-host` first (set by both
+Coolify/Traefik and Vercel), falling back to the request URL.
+
+To change domains, update `company.url` in `src/data/site.ts`; that single value drives canonicals,
+JSON-LD, sitemap references and this guard.
+
+Notes:
+
+- `.output`, `.vercel` and `dist` are git-ignored build artefacts.
+- Pre-compressed assets (`.br`, `.gz`, `.zst`) are generated at build time via
+  `compressPublicAssets`, and `/assets/*` is served with `immutable` caching on both targets.

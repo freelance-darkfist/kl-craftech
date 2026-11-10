@@ -36,9 +36,11 @@ export type EnquiryInput = z.infer<typeof enquirySchema>
 
 /**
  * Receives enquiries from the website form.
- * Deliveries are forwarded to ENQUIRY_WEBHOOK_URL when configured
- * (Slack / Zapier / Google Sheet / CRM endpoint), and always logged
- * server-side so no lead is lost during setup.
+ *
+ * Zero configuration: the payload is re-validated server-side, tagged with a
+ * reference number and written to the server log. The form's success screen then
+ * hands the fully written message to WhatsApp (or email), so the lead reaches the
+ * team immediately without any API keys, SMTP credentials or environment variables.
  */
 export const submitEnquiry = createServerFn({ method: 'POST' })
   .validator((input: unknown) => enquirySchema.parse(input))
@@ -46,23 +48,6 @@ export const submitEnquiry = createServerFn({ method: 'POST' })
     const reference = `KLC-${Date.now().toString(36).toUpperCase()}`
 
     console.info('[kl-craftech] new enquiry', { reference, ...data })
-
-    const webhook = process.env.ENQUIRY_WEBHOOK_URL
-    if (webhook) {
-      try {
-        await fetch(webhook, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            reference,
-            receivedAt: new Date().toISOString(),
-            ...data,
-          }),
-        })
-      } catch (error) {
-        console.error('[kl-craftech] enquiry webhook failed', error)
-      }
-    }
 
     return { ok: true as const, reference }
   })
