@@ -113,7 +113,8 @@ The repo ships a multi-stage `Dockerfile`: Node 22 Alpine, pnpm install with a B
 
 1. **New Resource → Application → Dockerfile** and point it at the repository / branch.
 2. Base directory `/`, Dockerfile location `/Dockerfile`.
-3. **Port:** `3000` (image exposes 3000, server binds `HOST=0.0.0.0`).
+3. **Port:** `3002` (the image sets `PORT=3002` and `EXPOSE`s it, server binds `HOST=0.0.0.0`;
+   Coolify reads the exposed port automatically — if you override it, use `3002`).
 4. **Environment variables:** none. Nothing to configure.
 5. Health check path: `/` (the image also ships a `HEALTHCHECK` hitting `/`).
 
@@ -121,7 +122,7 @@ Local check of the exact production image contents:
 
 ```bash
 docker build -t kl-craftech .
-docker run --rm -p 3000:3000 kl-craftech
+docker run --rm -p 3002:3002 kl-craftech   # http://localhost:3002
 ```
 
 ### Vercel (production)
