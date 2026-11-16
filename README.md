@@ -62,6 +62,16 @@ All copy, specs and product data are typed and centralised — edit these files,
 
 Product imagery lives in `public/images/` (optimised from the 2025 catalogue).
 
+The supplied logo artwork is kept as web-ready exports:
+
+- `public/images/brand/kl-craftech-mark.png` — transparent mark for the cream UI (header).
+- `public/images/brand/kl-craftech-mark-plate.png` — the same mark on a cream plate, used on the
+  dark footer where the black strokes would otherwise disappear.
+- `public/favicon-64.png` and `public/apple-touch-icon.png` — the plate at icon sizes.
+- `public/images/og-kl-craftech.png` — 1200×630 social card built from the full lockup
+  (mark + wordmark + tagline); it is the default `og:image` in `src/lib/seo.ts` and the
+  home page card.
+
 ## SEO
 
 - Server-rendered HTML (TanStack Start) — crawlers get full content and metadata.
