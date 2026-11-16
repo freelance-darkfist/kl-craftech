@@ -3,6 +3,7 @@ import { ArrowRight, BadgeCheck, Leaf, Truck } from 'lucide-react'
 import { company, stats } from '#/data/site'
 import { Button } from '#/components/ui/button'
 import { Reveal } from '#/components/site/reveal'
+import { HeroCarousel } from './hero-carousel'
 
 const heroChips = [
   { icon: BadgeCheck, label: '200,000+ bags / shift' },
@@ -22,7 +23,7 @@ export function Hero() {
         className="pointer-events-none absolute -bottom-48 -left-40 size-[30rem] rounded-full bg-forest/10 blur-3xl"
       />
 
-      <div className="wrap relative grid items-center gap-12 py-12 lg:grid-cols-[1.02fr_1fr] lg:gap-16 lg:py-20">
+      <div className="wrap relative grid items-center gap-12 py-12 lg:grid-cols-[1fr_1.02fr] lg:gap-14 lg:py-20">
         <div className="flex flex-col items-start gap-6">
           <Reveal>
             <span className="inline-flex items-center gap-2 rounded-full border border-forest/25 bg-paper/80 px-4 py-1.5 text-[0.68rem] font-bold tracking-[0.14em] text-forest uppercase">
@@ -90,56 +91,40 @@ export function Hero() {
         </div>
 
         <Reveal delay={0.12} className="relative">
-          <span
-            aria-hidden="true"
-            className="watermark pointer-events-none absolute -top-20 -right-8 hidden text-[10rem] lg:block"
-          >
-            KRAFT
-          </span>
+          <div className="bleed-right relative">
+            <span
+              aria-hidden="true"
+              className="watermark pointer-events-none absolute -top-20 -right-8 hidden text-[10rem] lg:block"
+            >
+              KRAFT
+            </span>
 
-          <div className="relative">
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 translate-x-[-0.5rem] translate-y-[0.4rem] rotate-[-2.2deg] rounded-2xl border border-line bg-kraft-soft/80"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 translate-x-[0.35rem] translate-y-[0.25rem] rotate-[1.4deg] rounded-2xl border border-line bg-paper"
-            />
-            <div className="relative rotate-[-1.2deg] overflow-hidden rounded-2xl border border-line bg-paper shadow-[0_40px_80px_-50px_rgba(38,51,26,0.55)]">
-              <img
-                src="/images/twisted-handle-bags-row.jpg"
-                alt="Row of natural kraft paper bags with twisted handles, made by KL Craftech"
-                width={1400}
-                height={933}
-                className="aspect-[4/3] w-full object-cover"
-                loading="eager"
-                decoding="async"
+            <div className="relative">
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 translate-x-[-0.5rem] translate-y-[0.4rem] rotate-[-2.2deg] rounded-2xl border border-line bg-kraft-soft/80"
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-forest-ink/85 via-forest-ink/25 to-transparent p-5 pt-16">
-                <p className="text-[0.68rem] font-bold tracking-[0.16em] text-kraft-soft uppercase">
-                  In-house production
-                </p>
-                <p className="mt-1 text-lg font-semibold text-paper">
-                  Every format, printed and finished under one roof
-                </p>
-              </div>
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 translate-x-[0.35rem] translate-y-[0.25rem] rotate-[1.4deg] rounded-2xl border border-line bg-paper"
+              />
+              <HeroCarousel />
             </div>
-          </div>
 
-          <div className="stamp absolute -top-5 -right-3 rotate-[9deg] shadow-sm">
-            <span>Batch</span>
-            <span>QC passed</span>
-            <span>IS / ISO</span>
-          </div>
+            <div className="stamp absolute -top-5 -right-3 rotate-[9deg] shadow-sm">
+              <span>Batch</span>
+              <span>QC passed</span>
+              <span>IS / ISO</span>
+            </div>
 
-          <div className="absolute -bottom-8 -left-4 hidden rounded-xl border border-line bg-paper/95 p-4 shadow-lg backdrop-blur sm:block lg:-left-10">
-            <p className="font-display text-3xl leading-none text-forest">
-              {stats[0].value}
-            </p>
-            <p className="mt-1 max-w-[9rem] text-[0.7rem] leading-snug font-semibold tracking-wide text-ink-soft uppercase">
-              Bags produced per shift
-            </p>
+            <div className="absolute -bottom-8 -left-4 hidden rounded-xl border border-line bg-paper/95 p-4 shadow-lg backdrop-blur sm:block lg:-left-10">
+              <p className="font-display text-3xl leading-none text-forest">
+                {stats[0].value}
+              </p>
+              <p className="mt-1 max-w-[9rem] text-[0.7rem] leading-snug font-semibold tracking-wide text-ink-soft uppercase">
+                Bags produced per shift
+              </p>
+            </div>
           </div>
         </Reveal>
       </div>

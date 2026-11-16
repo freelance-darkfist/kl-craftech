@@ -152,6 +152,16 @@
     margin-inline: auto;
   }
 
+  /* Hero media reaches into the page gutter on wide screens so the carousel
+     grows without stealing width from the headline column. The clamp keeps a
+     comfortable gap between the card's `QC passed` stamp and the viewport
+     edge before it stops growing. */
+  .bleed-right {
+    margin-right: calc(
+      -1 * clamp(0px, calc((100vw - 1200px) / 2 - 3rem), 7rem)
+    );
+  }
+
   .eyebrow {
     display: inline-flex;
     align-items: center;
