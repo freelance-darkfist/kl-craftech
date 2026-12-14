@@ -67,37 +67,50 @@ export function EnquiryForm() {
   })
 
   if (result) {
-    const whatsappMessage = encodeURIComponent(
-      `Hi ${company.name}, this is ${result.summary.name} from ${result.summary.company}. Our enquiry reference is ${result.reference}. We are looking for ${result.summary.bagType} (${result.summary.quantity}).`,
-    )
+    const summaryLines = [
+      `Hi ${company.name}, this is ${result.summary.name} from ${result.summary.company}.`,
+      `Enquiry reference: ${result.reference}`,
+      `Requirement: ${result.summary.bagType} — ${result.summary.quantity}`,
+      result.summary.message ? `Notes: ${result.summary.message}` : '',
+      `You can reach me on ${result.summary.phone} or ${result.summary.email}.`,
+    ].filter(Boolean)
+
+    const messageText = summaryLines.join('\n')
+    const whatsappHref = `https://wa.me/${company.whatsappHref}?text=${encodeURIComponent(messageText)}`
+    const emailHref = `mailto:${company.email}?subject=${encodeURIComponent(
+      `Quote request ${result.reference} — ${result.summary.company}`,
+    )}&body=${encodeURIComponent(messageText)}`
 
     return (
       <div className="flex flex-col items-start gap-4 rounded-xl border border-forest/25 bg-paper p-8">
         <CheckCircle2 aria-hidden="true" className="size-10 text-forest" />
         <div>
-          <h3 className="text-2xl text-ink">Enquiry received</h3>
+          <h3 className="text-2xl text-ink">Enquiry ready to send</h3>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
             Thank you, {result.summary.name}. Your reference is{' '}
             <strong className="font-semibold text-ink">
               {result.reference}
             </strong>
-            . Our team responds to every enquiry within 24 working hours with an
-            itemised quotation.
+            . Tap below to hand the details straight to our team on WhatsApp —
+            the message is already written for you. We reply to every enquiry
+            within 24 working hours with an itemised quotation.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button asChild className="rounded-full">
-            <a
-              href={`https://wa.me/${company.whatsappHref}?text=${whatsappMessage}`}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
+            <a href={whatsappHref} target="_blank" rel="noreferrer noopener">
               <MessageCircle aria-hidden="true" className="size-4" />
-              Continue on WhatsApp
+              Send on WhatsApp
+            </a>
+          </Button>
+          <Button asChild variant="outline" className="rounded-full">
+            <a href={emailHref}>
+              <Send aria-hidden="true" className="size-4" />
+              Send by email
             </a>
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             className="rounded-full"
             onClick={() => setResult(null)}
           >

@@ -31,7 +31,9 @@ export function SiteHeader() {
       <div className="bg-forest-ink text-paper/85">
         <div className="wrap flex h-9 items-center justify-between gap-4 text-[0.7rem] font-medium tracking-[0.06em]">
           <p className="truncate">
-            <span className="text-kraft-soft">Now supplying PAN India</span>
+            <span className="text-kraft-soft">Supplying PAN India</span>
+            <span className="mx-2 hidden text-paper/30 sm:inline">|</span>
+            <span className="text-kraft-soft">FSC and FSSC 22000 certified</span>
             <span className="mx-2 hidden text-paper/30 sm:inline">|</span>
             <span className="hidden sm:inline">{company.positioning}</span>
           </p>

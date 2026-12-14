@@ -22,7 +22,7 @@ export function buildSeo({
   title,
   description,
   path,
-  image = '/images/twisted-handle-bags-row.jpg',
+  image = '/images/og-kl-craftech.png',
   type = 'website',
 }: SeoInput) {
   const url = absoluteUrl(path)

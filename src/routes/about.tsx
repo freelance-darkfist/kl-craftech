@@ -1,14 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import {
-  ArrowRight,
-  Factory,
-  Handshake,
-  Leaf,
-  Mail,
-  Phone,
-  ShieldCheck,
-} from 'lucide-react'
-import { company, stats } from '#/data/site'
+import { ArrowRight, Factory, Handshake, Leaf, ShieldCheck } from 'lucide-react'
+import { stats } from '#/data/site'
 import { PageHero } from '#/components/site/page-hero'
 import { CtaBand } from '#/components/site/cta-band'
 import { SectionHeading } from '#/components/site/section-heading'
@@ -188,7 +180,7 @@ function AboutPage() {
         </div>
       </section>
 
-      <section className="py-16 lg:py-20">
+      {/* <section className="py-16 lg:py-20">
         <div className="wrap grid gap-6 rounded-2xl border border-line bg-paper p-6 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div className="flex flex-col gap-4">
             <span className="eyebrow">Leadership</span>
@@ -238,7 +230,7 @@ function AboutPage() {
             </Link>
           </div>
         </div>
-      </section>
+      </section> */}
 
       <CtaBand
         eyebrow="Free sample kit"

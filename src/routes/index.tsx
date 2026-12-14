@@ -20,7 +20,7 @@ export const Route = createFileRoute('/')({
       description:
         'KL Craftech manufactures premium kraft paper bags in Mumbai — twisted handle, flat handle, V-bottom and custom printed paper bags. 200,000+ bags per shift, MOQ from 1,000, PAN India delivery.',
       path: '/',
-      image: '/images/twisted-handle-bags-row.jpg',
+      image: '/images/og-kl-craftech.png',
     }),
     scripts: [jsonLdScript(faqSchema())],
   }),

@@ -1,0 +1,28 @@
+node_modules
+.pnpm-store
+
+# Build output — regenerated inside the image
+dist
+dist-ssr
+.output
+.vercel
+.nitro
+.tanstack
+
+# Local state / secrets
+.git
+.gitignore
+.env
+.env.*
+*.local
+.DS_Store
+
+# Editor & docs
+.vscode
+.idea
+.github
+README.md
+Dockerfile
+.dockerignore
+npm-debug.log*
+pnpm-debug.log*

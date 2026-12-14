@@ -6,31 +6,45 @@ type LogoProps = {
   invert?: boolean
 }
 
-export function LogoMark({ className }: { className?: string }) {
+/**
+ * Brand mark extracted from the supplied KL Craftech logo artwork.
+ * The light-background version is transparent; the dark-background version is
+ * the same mark set on a cream plate so it keeps its contrast on forest green.
+ */
+const marks = {
+  light: {
+    src: '/images/brand/kl-craftech-mark.png',
+    width: 42,
+    height: 48,
+    className: 'h-12 w-auto',
+  },
+  dark: {
+    src: '/images/brand/kl-craftech-mark-plate.png',
+    width: 56,
+    height: 56,
+    className: 'size-14',
+  },
+} as const
+
+export function LogoMark({
+  invert = false,
+  className,
+}: {
+  invert?: boolean
+  className?: string
+}) {
+  const mark = invert ? marks.dark : marks.light
+
   return (
-    <svg
-      viewBox="0 0 64 64"
-      role="presentation"
+    <img
+      src={mark.src}
+      alt=""
       aria-hidden="true"
-      className={cn('size-10 shrink-0', className)}
-    >
-      <path
-        d="M32 3.5 60.5 32 32 60.5 3.5 32Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="4.5"
-        strokeLinejoin="miter"
-      />
-      <path d="M32 33 45 39.5 32 46 19 39.5Z" fill="#B4854F" />
-      <path d="M32 27 45 33.5 32 40 19 33.5Z" fill="#E0CDAE" />
-      <path
-        d="M32 21 45 27.5 32 34 19 27.5Z"
-        fill="#FBF9F2"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="miter"
-      />
-    </svg>
+      width={mark.width}
+      height={mark.height}
+      decoding="async"
+      className={cn('shrink-0 select-none', mark.className, className)}
+    />
   )
 }
 
@@ -41,7 +55,7 @@ export function Logo({
 }: LogoProps) {
   return (
     <span className={cn('flex items-center gap-3', className)}>
-      <LogoMark className={cn('size-10', invert ? 'text-paper' : 'text-ink')} />
+      <LogoMark invert={invert} />
       <span className="flex flex-col leading-none">
         <span className="flex items-baseline gap-1.5">
           <span
